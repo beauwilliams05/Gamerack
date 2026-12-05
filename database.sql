@@ -1,19 +1,30 @@
---database with sample games (implement later)--
-CREATE DATABASE IF NOT EXISTS gamerack;
+
+DROP DATABASE IF EXISTS gamerack;
+
+CREATE DATABASE gamerack
+DEFAULT CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
 
 USE gamerack;
 
+
+CREATE TABLE users(
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL UNIQUE,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
 CREATE TABLE games(
     id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
     title VARCHAR(100) NOT NULL,
     platform VARCHAR(50) NOT NULL,
     genre VARCHAR(50) NOT NULL,
     status VARCHAR(20) NOT NULL,
-    hours INT NOT NULL
+    hours INT NOT NULL,
+    FOREIGN KEY(user_id) REFERENCES users(id)
+    ON DELETE CASCADE ON UPDATE CASCADE
 );
-
-INSERT INTO games(title, platform, genre, status, hours) VALUES
-('Elden Ring', 'PC', 'RPG', 'Playing', 42),
-('Hades', 'Switch', 'Roguelike', 'Completed', 31),
-('Halo Infinite', 'Xbox', 'Shooter', 'Unplayed', 0),
-('God of War', 'PlayStation', 'Action', 'Unplayed', 3);
