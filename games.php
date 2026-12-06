@@ -1,13 +1,13 @@
 <?php
-// connect to the database (same connection as the class demos)
-$conn = new mysqli("localhost", "root", "", "gamerack");
+// updated to use shared config file for connection
+require __DIR__."/config.php";
 
-if($conn->connect_error){
-    echo "Failed to connect to DB" . $conn->connect_error;
+// only logged in users can see this page
+if(!isset($_SESSION['user_id'])){
+    header("Location:login.php");
+    exit;
 }
-
-// get every game from the table
-$results = $conn->query("SELECT * FROM games");
+$user_id = $_SESSION['user_id'];
 
 // read the filter choices from the filter input
 $status = isset($_GET['status']) ? $_GET['status'] : "";
@@ -18,8 +18,9 @@ $genre = isset($_GET['genre']) ? $_GET['genre'] : "";
 $genreLike = "%" . $genre . "%";
 
 // a blank filter matches everything, otherwise it must match
-$stmt = $conn->prepare("SELECT * FROM games WHERE (status = ? OR ? = '') AND (platform = ? OR ? = '') AND genre LIKE ?");
-$stmt->bind_param("sssss", $status, $status, $platform, $platform, $genreLike);
+// only this user's games now too
+$stmt = $conn->prepare("SELECT * FROM games WHERE user_id = ? AND (status = ? OR ? = '') AND (platform = ? OR ? = '') AND genre LIKE ?");
+$stmt->bind_param("isssss", $user_id, $status, $status, $platform, $platform, $genreLike);
 $stmt->execute();
 $results = $stmt->get_result();
 ?>
@@ -31,18 +32,13 @@ $results = $stmt->get_result();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GameRack | My Games</title>
     <link rel="stylesheet" href="style.css">
+    <!-- May have to remove if script.js stays unused, review this after adding features!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
     <script src="script.js"></script>
 </head>
 <body>
 
-    <!-- navigation bar links -->
-    <nav class="main-nav">
-        <ul>
-            <li><a href="games.php">My Games</a></li>
-            <li><a href="game_form.html">Add Game</a></li>
-            <li><a href="account.html">Account</a></li>
-        </ul>
-    </nav>
+    <!-- updated to used shared nav file -->
+    <?php require __DIR__."/nav.php"; ?>
 
     <main class="page">
         <h1>My Games</h1>
@@ -124,7 +120,7 @@ $results = $stmt->get_result();
             </tbody>
         </table>
 
-        <p><a href="game_form.html">+ Add a new game</a></p>
+        <p><a href="game_form.php">+ Add a new game</a></p>
     </main>
 
 </body>
