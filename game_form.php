@@ -1,3 +1,15 @@
+<!--changed file to php so that only logged in users can see the page -->
+<?php
+// updated to use shared config file for connection
+require __DIR__."/config.php";
+
+// only logged in users can see this page
+if(!isset($_SESSION['user_id'])){
+    header("Location:login.php");
+    exit;
+}
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,18 +17,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GameRack | Add / Edit Game</title>
     <link rel="stylesheet" href="style.css">
+    <!-- May have to remove if script.js stays unused, review this after adding features!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
     <script src="script.js"></script>
 </head>
 <body>
 
-    <!-- navigation bar -->
-    <nav class="main-nav">
-        <ul>
-            <li><a href="games.php">My Games</a></li>
-            <li><a href="game_form.html">Add Game</a></li>
-            <li><a href="account.html">Account</a></li>
-        </ul>
-    </nav>
+    <!-- updated to use shared nav file -->
+    <?php require __DIR__."/nav.php"; ?>
 
     <main class="page">
         <h1>Add / Edit Game</h1>

@@ -1,10 +1,13 @@
 <?php
-// connect to the database
-$conn = new mysqli("localhost", "root", "", "gamerack");
+//updated to use shared config file for connection
+require __DIR__."/config.php";
 
-if($conn->connect_error){
-    echo "Failed to connect to DB" . $conn->connect_error;
+// only logged in users can add games
+if(!isset($_SESSION['user_id'])){
+    header("Location:login.php");
+    exit;
 }
+$user_id = $_SESSION['user_id'];
 
 // read what the form sent
 $title = $_POST['title'];
@@ -13,16 +16,16 @@ $genre = $_POST['genre'];
 $status = $_POST['status'];
 $hours = $_POST['hours'];
 
-$stmt = $conn->prepare("INSERT INTO games(title, platform, genre, status, hours) VALUES(?, ?, ?, ?, ?)");
+$stmt = $conn->prepare("INSERT INTO games(user_id, title, platform, genre, status, hours) VALUES(?, ?, ?, ?, ?, ?)");
 
-// 4 strings, 1 int
-$stmt->bind_param("ssssi", $title, $platform, $genre, $status, $hours);
+$stmt->bind_param("issssi", $user_id, $title, $platform, $genre, $status, $hours);
 
 if($stmt->execute()){
-    echo "Game added to your library. <a href='games.php'>View My Games</a>";
+    header("Location:games.php");
+    exit;
 }
 else{
-    echo "Failed to add game.";
+    echo "Failed to add game. <a href='games.php'>View My Games</a>";
 }
 
 $stmt->close();
