@@ -1,21 +1,26 @@
 <?php
-$conn = new mysqli("localhost", "root", "", "gamerack");
+// updated to use shared config file for connection
+require __DIR__."/config.php";
 
-if($conn->connect_error){
-    echo "Failed to connect to DB" . $conn->connect_error;
+// only logged in users can change games
+if(!isset($_SESSION['user_id'])){
+    header("Location:login.php");
+    exit;
 }
+$user_id = $_SESSION['user_id'];
 
 // which game
 $id = $_POST['id'];
 
-$stmt = $conn->prepare("UPDATE games SET status='Completed' WHERE id=?");
-$stmt->bind_param("i", $id);
+$stmt = $conn->prepare("UPDATE games SET status='Completed' WHERE id=? AND user_id=?");
+$stmt->bind_param("ii", $id, $user_id);
 
 if($stmt->execute()){
-    echo "Game marked as completed. <a href='games.php'>View My Games</a>";
+    header("Location:games.php");
+    exit;
 }
 else{
-    echo "Failed to update game.";
+    echo "Failed to update game. <a href='games.php'>View My Games</a>";
 }
 
 $stmt->close();
