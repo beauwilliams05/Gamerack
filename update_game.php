@@ -1,9 +1,12 @@
 <?php
-$conn = new mysqli("localhost", "root", "", "gamerack");
+require __DIR__."/config.php";
 
-if($conn->connect_error){
-    echo "Failed to connect to DB" . $conn->connect_error;
+// only logged in users can update games
+if(!isset($_SESSION['user_id'])){
+    header("Location:login.php");
+    exit;
 }
+$user_id = $_SESSION['user_id'];
 
 $id = $_POST['id'];
 $title = $_POST['title'];
@@ -12,16 +15,16 @@ $genre = $_POST['genre'];
 $status = $_POST['status'];
 $hours = $_POST['hours'];
 
-$stmt = $conn->prepare("UPDATE games SET title=?, platform=?, genre=?, status=?, hours=? WHERE id=?");
+$stmt = $conn->prepare("UPDATE games SET title=?, platform=?, genre=?, status=?, hours=? WHERE id=? AND user_id=?");
 
-// 4 strings, 2 integers (hours and id)
-$stmt->bind_param("ssssii", $title, $platform, $genre, $status, $hours, $id);
+$stmt->bind_param("ssssiii", $title, $platform, $genre, $status, $hours, $id, $user_id);
 
 if($stmt->execute()){
-    echo "Game updated. <a href='games.php'>View My Games</a>";
+    header("Location:games.php");
+    exit;
 }
 else{
-    echo "Failed to update game.";
+    echo "Failed to update game. <a href='games.php'>View My Games</a>";
 }
 
 $stmt->close();

@@ -1,17 +1,27 @@
 <?php
-$conn = new mysqli("localhost", "root", "", "gamerack");
+// updated to use shared config file for connection
+require __DIR__."/config.php";
 
-if($conn->connect_error){
-    echo "Failed to connect to DB" . $conn->connect_error;
+// only logged in users can edit games
+if(!isset($_SESSION['user_id'])){
+    header("Location:login.php");
+    exit;
 }
+$user_id = $_SESSION['user_id'];
 
-$id = $_GET['id'];
+$id = $_GET['id'] ?? 0;
 
-$stmt = $conn->prepare("SELECT * FROM games WHERE id=?");
-$stmt->bind_param("i", $id);
+// id = ? AND user_id = ? means you can only open games that belong to you
+$stmt = $conn->prepare("SELECT * FROM games WHERE id=? AND user_id=?");
+$stmt->bind_param("ii", $id, $user_id);
 $stmt->execute();
 $result = $stmt->get_result();
 $row = $result->fetch_assoc();
+
+// no row means the game doesn't exist or it isn't yours
+if(!$row){
+    die("Game not found. <a href='games.php'>View My Games</a>");
+}
 ?>
 
 <!DOCTYPE html>
@@ -24,14 +34,8 @@ $row = $result->fetch_assoc();
 </head>
 <body>
 
-    <!-- navigation bar -->
-    <nav class="main-nav">
-        <ul>
-            <li><a href="games.php">My Games</a></li>
-            <li><a href="game_form.html">Add Game</a></li>
-            <li><a href="account.html">Account</a></li>
-        </ul>
-    </nav>
+    <!-- updated to used shared nav file -->
+    <?php require __DIR__."/nav.php"; ?>
 
     <!-- lets you edit games and fills in edit sections with saved info -->
     <main class="page">
