@@ -15,10 +15,12 @@ $platform = $_POST['platform'];
 $genre = $_POST['genre'];
 $status = $_POST['status'];
 $hours = $_POST['hours'];
+$rating = $_POST['rating'];
+$notes = $_POST['notes'];
 
-$stmt = $conn->prepare("INSERT INTO games(user_id, title, platform, genre, status, hours) VALUES(?, ?, ?, ?, ?, ?)");
+$stmt = $conn->prepare("INSERT INTO games(user_id, title, platform, genre, status, hours, rating, notes) VALUES(?, ?, ?, ?, ?, ?, ?, ?)");
 
-$stmt->bind_param("issssi", $user_id, $title, $platform, $genre, $status, $hours);
+$stmt->bind_param("issssiis", $user_id, $title, $platform, $genre, $status, $hours, $rating, $notes);
 
 if($stmt->execute()){
     header("Location:games.php");

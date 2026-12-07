@@ -54,6 +54,12 @@ if(!isset($_SESSION['user_id'])){
             <label for="hours">Hours Played</label>
             <input type="number" id="hours" name="hours" placeholder="0" min="0" required>
 
+            <label for="rating">Rating (0-10, 0 = not rated)</label>
+            <input type="number" id="rating" name="rating" value="0" min="0" max="10" required>
+
+            <label for="notes">Notes</label>
+            <input type="text" id="notes" name="notes" placeholder="Notes about this game" maxlength="500">
+
             <button type="submit">Save Game</button>
         </form>
 

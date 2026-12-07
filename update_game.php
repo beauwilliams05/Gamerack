@@ -14,10 +14,12 @@ $platform = $_POST['platform'];
 $genre = $_POST['genre'];
 $status = $_POST['status'];
 $hours = $_POST['hours'];
+$rating = $_POST['rating'];
+$notes = $_POST['notes'];
 
-$stmt = $conn->prepare("UPDATE games SET title=?, platform=?, genre=?, status=?, hours=? WHERE id=? AND user_id=?");
+$stmt = $conn->prepare("UPDATE games SET title=?, platform=?, genre=?, status=?, hours=?, rating=?, notes=? WHERE id=? AND user_id=?");
 
-$stmt->bind_param("ssssiii", $title, $platform, $genre, $status, $hours, $id, $user_id);
+$stmt->bind_param("ssssiisii", $title, $platform, $genre, $status, $hours, $rating, $notes, $id, $user_id);
 
 if($stmt->execute()){
     header("Location:games.php");
