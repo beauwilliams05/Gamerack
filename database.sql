@@ -7,15 +7,14 @@ COLLATE utf8mb4_unicode_ci;
 
 USE gamerack;
 
-
 CREATE TABLE users(
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(100) NOT NULL UNIQUE,
     email VARCHAR(100) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
+    is_public INT NOT NULL DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-
 
 CREATE TABLE games(
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -25,6 +24,8 @@ CREATE TABLE games(
     genre VARCHAR(50) NOT NULL,
     status VARCHAR(20) NOT NULL,
     hours INT NOT NULL,
+    rating INT NOT NULL DEFAULT 0,
+    notes VARCHAR(500) NOT NULL DEFAULT '',
     FOREIGN KEY(user_id) REFERENCES users(id)
     ON DELETE CASCADE ON UPDATE CASCADE
 );
