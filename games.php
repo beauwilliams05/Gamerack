@@ -14,12 +14,28 @@ $status = isset($_GET['status']) ? $_GET['status'] : "";
 $platform = isset($_GET['platform']) ? $_GET['platform'] : "";
 $genre = isset($_GET['genre']) ? $_GET['genre'] : "";
 
+// sorting options
+$sort = $_GET['sort'] ?? "newest";
+
+if($sort === "title"){
+    $orderBy = "title ASC";
+}
+elseif($sort === "hours"){
+    $orderBy = "hours DESC";
+}
+elseif($sort === "rating"){
+    $orderBy = "rating DESC";
+}
+else{
+    $orderBy = "id DESC";
+}
+
 // code for filter autofill (the % autofill so "ti" would showe "Action", but it also shows other genres that contain exactly "ti")
 $genreLike = "%" . $genre . "%";
 
 // a blank filter matches everything, otherwise it must match
 // only this user's games now too
-$stmt = $conn->prepare("SELECT * FROM games WHERE user_id = ? AND (status = ? OR ? = '') AND (platform = ? OR ? = '') AND genre LIKE ?");
+$stmt = $conn->prepare("SELECT * FROM games WHERE user_id = ? AND (status = ? OR ? = '') AND (platform = ? OR ? = '') AND genre LIKE ? ORDER BY " . $orderBy);
 $stmt->bind_param("isssss", $user_id, $status, $status, $platform, $platform, $genreLike);
 $stmt->execute();
 $results = $stmt->get_result();
@@ -47,23 +63,31 @@ $results = $stmt->get_result();
         <form class="filter-bar" id="filterForm" method="get" action="games.php">
             <label for="filterStatus">Status</label>
             <select id="filterStatus" name="status">
-                <option value="">All</option>
-                <option value="Unplayed">Unplayed</option>
-                <option value="Playing">Playing</option>
-                <option value="Completed">Completed</option>
+                <option value="" <?php echo ($status === "") ? "selected" : ""; ?>>All</option>
+                <option value="Unplayed" <?php echo ($status === "Unplayed") ? "selected" : ""; ?>>Unplayed</option>
+                <option value="Playing" <?php echo ($status === "Playing") ? "selected" : ""; ?>>Playing</option>
+                <option value="Completed" <?php echo ($status === "Completed") ? "selected" : ""; ?>>Completed</option>
             </select>
 
             <label for="filterPlatform">Platform</label>
             <select id="filterPlatform" name="platform">
-                <option value="">All</option>
-                <option value="PC">PC</option>
-                <option value="PlayStation">PlayStation</option>
-                <option value="Xbox">Xbox</option>
-                <option value="Switch">Switch</option>
+                <option value="" <?php echo ($platform === "") ? "selected" : ""; ?>>All</option>
+                <option value="PC" <?php echo ($platform === "PC") ? "selected" : ""; ?>>PC</option>
+                <option value="PlayStation" <?php echo ($platform === "PlayStation") ? "selected" : ""; ?>>PlayStation</option>
+                <option value="Xbox" <?php echo ($platform === "Xbox") ? "selected" : ""; ?>>Xbox</option>
+                <option value="Switch" <?php echo ($platform === "Switch") ? "selected" : ""; ?>>Switch</option>
             </select>
 
             <label for="filterGenre">Genre</label>
-            <input type="text" id="filterGenre" name="genre" placeholder="e.g. RPG">
+            <input type="text" id="filterGenre" name="genre" placeholder="e.g. RPG" value="<?php echo htmlspecialchars($genre); ?>">
+
+            <label for="filterSort">Sort by</label>
+            <select id="filterSort" name="sort">
+                <option value="newest" <?php echo ($sort === "newest") ? "selected" : ""; ?>>Newest added</option>
+                <option value="title" <?php echo ($sort === "title") ? "selected" : ""; ?>>Titles A-Z</option>
+                <option value="hours" <?php echo ($sort === "hours") ? "selected" : ""; ?>>Most hours</option>
+                <option value="rating" <?php echo ($sort === "rating") ? "selected" : ""; ?>>Highest rating</option>
+            </select>
 
             <button type="submit">Filter</button>
         </form>
@@ -77,6 +101,8 @@ $results = $stmt->get_result();
                     <th>Genre</th>
                     <th>Status</th>
                     <th>Hours</th>
+                    <th>Rating</th>
+                    <th>Notes</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -92,13 +118,17 @@ $results = $stmt->get_result();
                         $genre = htmlspecialchars($row['genre']);
                         $status = htmlspecialchars($row['status']);
                         $hours = $row['hours'];
+                        $rating = ($row['rating'] > 0) ? $row['rating'] . "/10" : "-";
+                        $notes = htmlspecialchars($row['notes']);
 
                         echo "<tr id='row{$id}'>
                             <td>{$title}</td>
                             <td id='platform{$id}'>{$platform}</td>
                             <td id='genre{$id}'>{$genre}</td>
-                            <td id='status{$id}'>{$status}</td>
+                            <td id='status{$id}' class='status-{$status}'>{$status}</td>
                             <td>{$hours}</td>
+                            <td>{$rating}</td>
+                            <td>{$notes}</td>
                             <td>
                                 <a href='edit_game.php?id={$id}'>Edit</a>
                                 <form method='post' action='mark_completed.php' class='delete-button'>
@@ -114,7 +144,7 @@ $results = $stmt->get_result();
                     }
                 }
                 else{
-                    echo "<tr><td colspan='6'>No games found.</td></tr>";
+                    echo "<tr><td colspan='8'>No games found.</td></tr>";
                 }
                 ?>
             </tbody>

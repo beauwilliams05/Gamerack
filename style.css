@@ -134,3 +134,52 @@ a {
 .delete-button {
     display: inline;
 }
+
+/* colored status badges */
+.status-Unplayed {
+    background-color: darkgray;
+    color: black;
+    padding: 0.2em 0.6em;
+}
+
+.status-Playing {
+    background-color: gold;
+    color: black;
+    padding: 0.2em 0.6em;
+}
+
+.status-Completed {
+    background-color: limegreen;
+    color: black;
+    padding: 0.2em 0.6em;
+}
+
+/* stats page tiles */
+.stat-tile {
+    display: inline-block;
+    width: 22%;
+    margin: 0.5%;
+    padding: 1em;
+    border: 2px solid blue;
+    text-align: center;
+    vertical-align: top;
+}
+
+.stat-number {
+    font-size: 2em;
+    color: rgb(38, 139, 255);
+}
+
+/* completion progress bar */
+.progress-bar {
+    width: 100%;
+    height: 1.5em;
+    margin-bottom: 0.5em;
+    background-color: #333;
+    border: 2px solid blue;
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: limegreen;
+}
