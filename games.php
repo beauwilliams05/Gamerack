@@ -30,6 +30,9 @@ else{
     $orderBy = "id DESC";
 }
 
+// table or cards, defaults table
+$view = $_GET['view'] ?? "table";
+
 // code for filter autofill (the % autofill so "ti" would showe "Action", but it also shows other genres that contain exactly "ti")
 $genreLike = "%" . $genre . "%";
 
@@ -41,6 +44,7 @@ $stmt->execute();
 $results = $stmt->get_result();
 ?>
 
+<?php if(!isset($_GET['ajax'])){ ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -48,8 +52,6 @@ $results = $stmt->get_result();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GameRack | My Games</title>
     <link rel="stylesheet" href="style.css">
-    <!-- May have to remove if script.js stays unused, review this after adding features!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
-    <script src="script.js"></script>
 </head>
 <body>
 
@@ -89,11 +91,63 @@ $results = $stmt->get_result();
                 <option value="rating" <?php echo ($sort === "rating") ? "selected" : ""; ?>>Highest rating</option>
             </select>
 
+            <label for="filterView">View</label>
+            <select id="filterView" name="view">
+                <option value="table" <?php echo ($view === "table") ? "selected" : ""; ?>>Table</option>
+                <option value="cards" <?php echo ($view === "cards") ? "selected" : ""; ?>>Cards</option>
+            </select>
+
             <button type="submit">Filter</button>
         </form>
+        <button id="randomBtn">Pick a random game</button>
+        <div id="randomOutput"></div>
+                <div id="gameList">
+        <?php } ?>
 
-        <!-- game list, built from the database -->
-        <table border="1" id="gameTable">
+        <?php if($view === "cards"){ ?>
+
+            <div>
+                <?php
+                if($results->num_rows > 0){
+                    while($row = $results->fetch_assoc()){
+                        $id = $row['id'];
+                        $title = htmlspecialchars($row['title']);
+                        $platform = htmlspecialchars($row['platform']);
+                        $genre = htmlspecialchars($row['genre']);
+                        $status = htmlspecialchars($row['status']);
+                        $hours = $row['hours'];
+                        $rating = ($row['rating'] > 0) ? $row['rating'] . "/10" : "-";
+                        $notes = htmlspecialchars($row['notes']);
+
+                        $noteLine = ($notes !== "") ? "<p>Notes: {$notes}</p>" : "";
+
+                        echo "<div class='game-card'>
+                            <p class='card-title'>{$title}</p>
+                            <p>{$platform} | {$genre}</p>
+                            <p class='status-{$status}'>{$status}</p>
+                            <p>{$hours} hours | Rating: {$rating}</p>
+                            {$noteLine}
+                            <a href='edit_game.php?id={$id}'>Edit</a>
+                            <form method='post' action='mark_completed.php' class='delete-button'>
+                                <input type='hidden' name='id' value='{$id}'>
+                                <button type='submit'>Mark Completed</button>
+                            </form>
+                            <form method='post' action='delete_game.php' class='delete-button' onsubmit=\"return confirm('Delete this game?')\">
+                                <input type='hidden' name='id' value='{$id}'>
+                                <button type='submit'>Delete</button>
+                            </form>
+                        </div>";
+                    }
+                }
+                else{
+                    echo "<p>No games found.</p>";
+                }
+                ?>
+            </div>
+
+        <?php } else{ ?>
+            <!-- game list, built from the database -->
+            <table border="1" id="gameTable">
             <thead>
                 <tr>
                     <th>Title</th>
@@ -149,13 +203,18 @@ $results = $stmt->get_result();
                 ?>
             </tbody>
         </table>
+        <?php } ?>
+        
+        <?php if(!isset($_GET['ajax'])){ ?>
+                </div>
 
-        <p><a href="game_form.php">+ Add a new game</a></p>
-    </main>
+                <p><a href="game_form.php">+ Add a new game</a></p>
+            </main>
 
-</body>
-</html>
-
+            <script src="games.js"></script>
+        </body>
+        </html>
+        <?php } ?>
 <?php
 $stmt->close();
 $conn->close();
