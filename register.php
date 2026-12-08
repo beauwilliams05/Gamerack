@@ -40,14 +40,17 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
         }
 
         if(!$errors){
+            // token for the verification link
+            $token = bin2hex(random_bytes(32));
+
             $hash = password_hash($password, PASSWORD_DEFAULT);
-            $stmt1 = $conn->prepare("INSERT INTO users(username, email, password_hash) VALUES(?, ?, ?)");
-            $stmt1->bind_param("sss", $username, $email, $hash);
+            $stmt1 = $conn->prepare("INSERT INTO users(username, email, password_hash, verify_token) VALUES(?, ?, ?, ?)");
+            $stmt1->bind_param("ssss", $username, $email, $hash, $token);
             $stmt1->execute();
             $stmt1->close();
 
-            header("Location:login.php?registered=1");
-            exit;
+            // stand-in for the email: show the link on the page
+            $verifyLink = "http://localhost/gamerack/verify.php?token=" . $token;
         }
     }
 }
@@ -67,6 +70,11 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
 
     <main class="page">
         <h1>Create an Account</h1>
+
+        <?php if(isset($verifyLink)){
+            echo "<p style='color:lightgreen;'>Account created! Verify it here before logging in: <a href='{$verifyLink}'>Verify my account</a></p>";
+        }
+        ?>
 
         <?php
         foreach($errors as $e){

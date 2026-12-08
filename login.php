@@ -9,25 +9,31 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
     $password = $_POST['password'] ?? '';
 
     // the user can type either their username or their email
-    $stmt = $conn->prepare("SELECT id, username, password_hash FROM users WHERE username=? OR email=? LIMIT 1");
+    $stmt = $conn->prepare("SELECT id, username, password_hash, is_verified, verify_token FROM users WHERE username=? OR email=? LIMIT 1");
     $stmt->bind_param("ss", $identity, $identity);
     $stmt->execute();
-    $stmt->bind_result($id, $username, $hash);
+    $stmt->bind_result($id, $username, $hash, $verified, $token);
 
     if($stmt->fetch() && password_verify($password, $hash)){
         $stmt->close();
-        session_regenerate_id(true);
-        $_SESSION['user_id'] = $id;
-        $_SESSION['username'] = $username;
 
-        header("Location:games.php");
-        exit;
+        //account must be verified before a session starts
+        if($verified != 1){
+            $errors[] = "Please verify your email before logging in. <a href='verify.php?token={$token}'>Verify my account</a>";
+        }
+        else{
+            session_regenerate_id(true);
+            $_SESSION['user_id'] = $id;
+            $_SESSION['username'] = $username;
+
+            header("Location:games.php");
+            exit;
+        }
     }
     else{
         $errors[] = "Could not authenticate user.";
     }
 }
-
 ?>
 
 <!DOCTYPE html>
