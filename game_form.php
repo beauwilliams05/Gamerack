@@ -17,8 +17,6 @@ if(!isset($_SESSION['user_id'])){
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GameRack | Add / Edit Game</title>
     <link rel="stylesheet" href="style.css">
-    <!-- May have to remove if script.js stays unused, review this after adding features!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
-    <script src="script.js"></script>
 </head>
 <body>
 
