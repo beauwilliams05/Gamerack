@@ -5,6 +5,7 @@
             <li><a href="games.php">My Games</a></li>
             <li><a href="game_form.php">Add Game</a></li>
             <li><a href="stats.php">My Stats</a></li>
+            <li><a href="community.php">Community</a></li>
             <li><a href="account.php">Account</a></li>
             <li><a href="logout.php">Logout (<?php echo htmlspecialchars($_SESSION['username']); ?>)</a></li>
         <?php else: ?>
